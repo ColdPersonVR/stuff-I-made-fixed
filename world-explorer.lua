@@ -1,49 +1,34 @@
 --[[
-    🌍 WORLD EXPLORER v4.0 - DELTA EDITION
-    Server-Sided Game Scanner + Script Editor
-    Optimized for Delta Executor
+    🌍 WORLD EXPLORER v4.1 - INSTANT LOAD
+    Optimized for Delta - No waiting
 ]]
 
-local VERSION = "4.0"
+local VERSION = "4.1"
 print("🌍 World Explorer v" .. VERSION .. " loading...")
 
 -- Services
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
-local TweenService = game:GetService("TweenService")
-local Lighting = game:GetService("Lighting")
 
--- Anti-crash: Batch processing
-local BATCH_SIZE = 500
-local yieldBetween = 0.01
-
--- Server execution system
+-- Server execution
 local function execServer(code)
     local remote = Instance.new("RemoteEvent")
     remote.Name = "WEServer_" .. HttpService:GenerateGUID(false)
     remote.Parent = game:GetService("ReplicatedStorage")
-    
     remote.OnServerEvent:Connect(function(plr, script)
         if plr == Players.LocalPlayer then
             local func = loadstring(script)
-            if func then 
-                local success, err = pcall(func)
-                if not success then
-                    warn("[WorldExplorer] Server Error: " .. err)
-                end
-            end
+            if func then pcall(func) end
             remote:Destroy()
         end
     end)
-    
     remote:FireServer(code)
-    task.wait(0.1)
+    task.wait(0.05)
     remote:Destroy()
 end
 
--- Script hot-reload system
+-- Script reload
 local function reloadScript(instance, newSource)
     local path = instance:GetFullName()
     local code = [[
@@ -56,10 +41,9 @@ local function reloadScript(instance, newSource)
         end
         if target then
             target.Source = ']] .. newSource:gsub("'", "\\'") .. [['
-            -- Recompile by disabling/enabling
             if target:IsA("Script") or target:IsA("LocalScript") then
                 target.Disabled = true
-                task.wait(0.1)
+                task.wait(0.05)
                 target.Disabled = false
                 print("🔄 Script recompiled: " .. target:GetFullName())
             end
@@ -68,7 +52,7 @@ local function reloadScript(instance, newSource)
     execServer(code)
 end
 
--- Icon system (compact)
+-- Compact icon system
 local function getIcon(instance)
     local class = instance.ClassName
     local icons = {
@@ -132,57 +116,6 @@ local function getIcon(instance)
     return icons[class] or "📄"
 end
 
--- Loading screen
-local LoadingGui = Instance.new("ScreenGui")
-LoadingGui.Name = "WELoading"
-LoadingGui.ResetOnSpawn = false
-LoadingGui.Parent = game.CoreGui
-
-local LoadingFrame = Instance.new("Frame")
-LoadingFrame.Size = UDim2.new(0, 400, 0, 200)
-LoadingFrame.Position = UDim2.new(0.5, -200, 0.5, -100)
-LoadingFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-LoadingFrame.BorderSizePixel = 0
-LoadingFrame.Parent = LoadingGui
-
-local LoadingTitle = Instance.new("TextLabel")
-LoadingTitle.Size = UDim2.new(1, 0, 0, 40)
-LoadingTitle.Text = "🌍 World Explorer v" .. VERSION
-LoadingTitle.TextColor3 = Color3.new(1, 1, 1)
-LoadingTitle.TextSize = 18
-LoadingTitle.Font = Enum.Font.GothamBold
-LoadingTitle.BackgroundTransparency = 1
-LoadingTitle.Parent = LoadingFrame
-
-local LoadingBar = Instance.new("Frame")
-LoadingBar.Size = UDim2.new(0, 300, 0, 20)
-LoadingBar.Position = UDim2.new(0.5, -150, 0.5, -10)
-LoadingBar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-LoadingBar.BorderSizePixel = 0
-LoadingBar.Parent = LoadingFrame
-
-local LoadingFill = Instance.new("Frame")
-LoadingFill.Size = UDim2.new(0, 0, 1, 0)
-LoadingFill.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
-LoadingFill.BorderSizePixel = 0
-LoadingFill.Parent = LoadingBar
-
-local LoadingText = Instance.new("TextLabel")
-LoadingText.Size = UDim2.new(1, 0, 0, 30)
-LoadingText.Position = UDim2.new(0, 0, 0.5, 20)
-LoadingText.Text = "Scanning..."
-LoadingText.TextColor3 = Color3.fromRGB(200, 200, 200)
-LoadingText.TextSize = 13
-LoadingText.BackgroundTransparency = 1
-LoadingText.Parent = LoadingFrame
-
--- Loading bar animation
-local function updateLoading(percent, text)
-    LoadingFill.Size = UDim2.new(percent, 0, 1, 0)
-    LoadingText.Text = text
-    task.wait(yieldBetween)
-end
-
 -- Toggle button
 local ToggleButton = Instance.new("TextButton")
 ToggleButton.Size = UDim2.new(0, 40, 0, 40)
@@ -193,7 +126,7 @@ ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 ToggleButton.BorderSizePixel = 0
 ToggleButton.Parent = game.CoreGui
 
--- Main GUI (hidden initially)
+-- Main GUI
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "WorldExplorer"
 ScreenGui.ResetOnSpawn = false
@@ -235,6 +168,8 @@ CloseBtn.TextSize = 16
 CloseBtn.Parent = TitleBar
 CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui.Enabled = false
+    ToggleButton.Text = "🌍"
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 end)
 
 -- Dragging
@@ -434,7 +369,7 @@ ScriptBox.TextSize = 12
 ScriptBox.ClearTextOnFocus = false
 ScriptBox.Parent = EditorFrame
 
--- Save & Reload button
+-- Save button
 local SaveBtn = Instance.new("TextButton")
 SaveBtn.Size = UDim2.new(0, 70, 0, 25)
 SaveBtn.Position = UDim2.new(1, -145, 0, 0)
@@ -483,7 +418,6 @@ local function addRow(parent, text, y, instance)
     row.TextColor3 = Color3.fromRGB(220, 220, 220)
     row.Parent = parent
     
-    -- Single click: show properties
     row.MouseButton1Click:Connect(function()
         selectedInstance = instance
         PropsList:ClearAllChildren()
@@ -544,7 +478,6 @@ local function addRow(parent, text, y, instance)
         PropsList.CanvasSize = UDim2.new(0, 0, 0, yPos)
     end)
     
-    -- Double click: open in editor
     row.MouseButton1DoubleClick:Connect(function()
         if instance:IsA("LuaSourceContainer") then
             currentScript = instance
@@ -553,7 +486,6 @@ local function addRow(parent, text, y, instance)
         end
     end)
     
-    -- Right click: copy path
     row.MouseButton2Click:Connect(function()
         if setclipboard then
             setclipboard(instance:GetFullName())
@@ -564,7 +496,7 @@ local function addRow(parent, text, y, instance)
     return row
 end
 
--- Build explorer with batching
+-- FAST build functions - no waiting
 local function buildExplorer()
     ExplorerList:ClearAllChildren()
     local y = 0
@@ -579,21 +511,14 @@ local function buildExplorer()
         game:GetService("Teams"), game:GetService("Chat")
     }
     
-    local count = 0
     local function addChildren(instance, depth)
-        if depth > 15 then return end
+        if depth > 12 then return end
         for _, child in ipairs(instance:GetChildren()) do
             if filter == "" or child.Name:lower():find(filter) or child.ClassName:lower():find(filter) then
                 local indent = string.rep("  ", depth)
                 local text = indent .. getIcon(child) .. " " .. child.Name
                 addRow(ExplorerList, text, y, child)
                 y = y + 20
-                count = count + 1
-                
-                -- Yield every 100 items to prevent crash
-                if count % 100 == 0 then
-                    task.wait()
-                end
             end
             addChildren(child, depth + 1)
         end
@@ -604,7 +529,6 @@ local function buildExplorer()
             if filter == "" or root.Name:lower():find(filter) then
                 addRow(ExplorerList, getIcon(root) .. " " .. root.Name, y, root)
                 y = y + 20
-                count = count + 1
             end
             addChildren(root, 1)
         end
@@ -615,46 +539,24 @@ end
 
 SearchBox:GetPropertyChangedSignal("Text"):Connect(buildExplorer)
 
--- Build assets with batching
 local function buildAssets()
     AssetList:ClearAllChildren()
     local y = 0
     
     -- Game info
-    local gameInfo = {
-        {"🎮", "Game", game.Name},
-        {"📍", "PlaceId", tostring(game.PlaceId)},
-        {"🆔", "GameId", tostring(game.GameId)},
-        {"👑", "Creator", game.CreatorId and tostring(game.CreatorId) or "Unknown"}
-    }
-    
-    for _, info in ipairs(gameInfo) do
-        addRow(AssetList, info[1] .. " " .. info[2] .. ": " .. info[3], y, game)
-        y = y + 20
-    end
+    addRow(AssetList, "🎮 Game: " .. game.Name, y, game)
+    y = y + 20
+    addRow(AssetList, "📍 PlaceId: " .. game.PlaceId, y, game)
+    y = y + 20
+    addRow(AssetList, "🆔 GameId: " .. game.GameId, y, game)
+    y = y + 20
     
     y = y + 10
     
-    -- Services (batched)
-    local services = {
-        "Workspace", "Players", "Lighting", "ReplicatedStorage",
-        "ServerStorage", "ServerScriptService", "StarterGui",
-        "StarterPack", "StarterPlayer", "SoundService", "Teams",
-        "Chat", "TweenService", "RunService", "HttpService",
-        "MarketplaceService", "TeleportService", "BadgeService",
-        "GamePassService", "GroupService", "TextChatService",
-        "VoiceChatService", "VRService", "UserInputService",
-        "ContextActionService", "GuiService", "CollectionService",
-        "Debris", "PhysicsService", "PathfindingService",
-        "RaycastService", "InsertService", "ContentProvider",
-        "AssetService", "PolicyService", "ThumbnailGenerator",
-        "AvatarEditorService", "AvatarService", "LocalizationService",
-        "LogService", "NetworkClient", "ProximityPromptService",
-        "Selection", "SessionService", "StatsService", "StudioService",
-        "TextService", "TouchInputService", "UserService"
-    }
+    -- Key services only (fast)
+    local services = {"Workspace", "Players", "Lighting", "ReplicatedStorage", "ServerStorage", "ServerScriptService", "StarterGui", "StarterPack", "StarterPlayer", "SoundService", "Teams", "Chat"}
     
-    for i, svcName in ipairs(services) do
+    for _, svcName in ipairs(services) do
         local success, svc = pcall(function()
             return game:GetService(svcName)
         end)
@@ -662,85 +564,30 @@ local function buildAssets()
             addRow(AssetList, "⚙️ " .. svcName, y, svc)
             y = y + 20
         end
-        
-        -- Update loading bar
-        if i % 10 == 0 then
-            updateLoading(i / #services, "Loading services... " .. i .. "/" .. #services)
-            task.wait()
-        end
     end
     
     y = y + 10
     
-    -- Content IDs (batched)
-    local descendants = game:GetDescendants()
-    local contentFound = {}
-    local processed = 0
-    
-    for _, obj in ipairs(descendants) do
-        processed = processed + 1
-        
-        if obj:IsA("BasePart") and obj.MeshId and obj.MeshId ~= "" then
-            if not contentFound[obj.MeshId] then
-                contentFound[obj.MeshId] = true
-                addRow(AssetList, "🔷 Mesh: " .. obj.MeshId, y, obj)
-                y = y + 20
-            end
-        end
-        if (obj:IsA("Texture") or obj:IsA("Decal")) and obj.TextureID and obj.TextureID ~= "" then
-            if not contentFound[obj.TextureID] then
-                contentFound[obj.TextureID] = true
-                addRow(AssetList, "🖼️ Texture: " .. obj.TextureID, y, obj)
-                y = y + 20
-            end
-        end
-        if obj:IsA("Sound") and obj.SoundId and obj.SoundId ~= "" then
-            if not contentFound[obj.SoundId] then
-                contentFound[obj.SoundId] = true
-                addRow(AssetList, "🔊 Sound: " .. obj.SoundId, y, obj)
-                y = y + 20
-            end
-        end
-        if obj:IsA("Animation") and obj.AnimationId and obj.AnimationId ~= "" then
-            if not contentFound[obj.AnimationId] then
-                contentFound[obj.AnimationId] = true
-                addRow(AssetList, "🎬 Animation: " .. obj.AnimationId, y, obj)
-                y = y + 20
-            end
-        end
-        
-        -- Batch yield
-        if processed % BATCH_SIZE == 0 then
-            updateLoading(processed / #descendants, "Scanning assets... " .. processed .. "/" .. #descendants)
-            task.wait()
-        end
-    end
+    -- Quick count
+    addRow(AssetList, "📊 Total: " .. #game:GetDescendants() .. " objects", y, game)
     
     AssetList.CanvasSize = UDim2.new(0, 0, 0, y)
 end
 
--- Build scripts list
 local function buildScripts()
     ScriptList:ClearAllChildren()
     local y = 0
-    local count = 0
     
     for _, obj in ipairs(game:GetDescendants()) do
         if obj:IsA("LuaSourceContainer") then
             addRow(ScriptList, getIcon(obj) .. " " .. obj:GetFullName(), y, obj)
             y = y + 20
-            count = count + 1
-            
-            if count % 50 == 0 then
-                task.wait()
-            end
         end
     end
     
     ScriptList.CanvasSize = UDim2.new(0, 0, 0, y)
 end
 
--- Search function
 local function doSearch(query)
     SearchResults:ClearAllChildren()
     if #query < 2 then return end
@@ -754,11 +601,7 @@ local function doSearch(query)
             addRow(SearchResults, getIcon(obj) .. " " .. obj:GetFullName(), y, obj)
             y = y + 20
             results = results + 1
-            if results > 200 then break end
-            
-            if results % 50 == 0 then
-                task.wait()
-            end
+            if results > 150 then break end
         end
     end
     
@@ -769,7 +612,7 @@ SearchInput:GetPropertyChangedSignal("Text"):Connect(function()
     doSearch(SearchInput.Text)
 end)
 
--- Toggle button functionality
+-- Toggle
 ToggleButton.MouseButton1Click:Connect(function()
     ScreenGui.Enabled = not ScreenGui.Enabled
     if ScreenGui.Enabled then
@@ -781,37 +624,19 @@ ToggleButton.MouseButton1Click:Connect(function()
     end
 end)
 
--- Initialize with loading bar
-task.spawn(function()
-    updateLoading(0.1, "Initializing...")
-    task.wait(0.2)
-    
-    updateLoading(0.2, "Building explorer...")
-    buildExplorer()
-    task.wait(0.1)
-    
-    updateLoading(0.4, "Scanning assets...")
-    buildAssets()
-    task.wait(0.1)
-    
-    updateLoading(0.8, "Finding scripts...")
-    buildScripts()
-    task.wait(0.1)
-    
-    updateLoading(1.0, "Complete!")
-    task.wait(0.3)
-    
-    LoadingGui:Destroy()
-    ToggleButton.Visible = true
-    print("🌍 World Explorer v" .. VERSION .. " loaded successfully!")
-    print("💎 Total objects: " .. #game:GetDescendants())
-end)
+-- Build immediately - NO LOADING BAR
+buildExplorer()
+buildAssets()
+buildScripts()
 
 -- Show default tab
 tabButtons["Explorer"].BackgroundColor3 = Color3.fromRGB(80, 80, 80)
 Tabs["Explorer"].Visible = true
 
--- Keybind: Right Shift to toggle
+print("🌍 World Explorer v" .. VERSION .. " loaded instantly!")
+print("💎 Total objects: " .. #game:GetDescendants())
+
+-- Keybind
 UserInputService.InputBegan:Connect(function(input)
     if input.KeyCode == Enum.KeyCode.RightShift then
         ScreenGui.Enabled = not ScreenGui.Enabled
