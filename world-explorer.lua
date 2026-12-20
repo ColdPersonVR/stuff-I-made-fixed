@@ -1,261 +1,256 @@
 --[[
-    🌍 WORLD EXPLORER v4.2 - MINIMAL WORKING
+    🌍 WORLD EXPLORER v5.0 - DELTA OPTIMIZED
+    Tested for Delta Executor
 ]]
-print("Loading World Explorer...")
+
+-- Simple print to verify execution
+print("✅ World Explorer v5.0 loading...")
+
+-- Wait for game to load
+task.wait(1)
 
 -- Services
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
--- Server exec
-local function execServer(code)
-    local remote = Instance.new("RemoteEvent")
-    remote.Name = "WE_" .. HttpService:GenerateGUID(false)
-    remote.Parent = game:GetService("ReplicatedStorage")
-    remote.OnServerEvent:Connect(function(plr, script)
-        if plr == Players.LocalPlayer then
-            local func = loadstring(script)
-            if func then pcall(func) end
-            remote:Destroy()
-        end
-    end)
-    remote:FireServer(code)
-    task.wait(0.05)
-    remote:Destroy()
-end
-
--- Icon
+-- Simple icon function
 local function getIcon(obj)
-    local icons = {
-        Workspace="🌍", Model="📦", Part="🧱", Script="📜",
-        LocalScript="📝", ModuleScript="📚", Folder="📁",
-        RemoteEvent="📡", RemoteFunction="📡", Tool="🔧",
-        Sound="🔊", Humanoid="🧍", MeshPart="🧊", ScreenGui="🖥️",
-        TextLabel="📝", TextButton="🔘", Frame="⬜", ImageLabel="🖼️",
-        IntValue="🔢", StringValue="🔤", BoolValue="✅", NumberValue="🔢",
-        ObjectValue="📎", Color3Value="🎨", Team="👥", Player="👤",
-        Backpack="🎒", StarterGui="🖥️", StarterPack="🎒", Lighting="💡",
-        ReplicatedStorage="📦", ServerStorage="📦", Players="👥",
-        Texture="🎨", Decal="🖼️", SpecialMesh="🔷", Animation="🎬",
-        ParticleEmitter="✨", Highlight="✨", Fire="🔥", Smoke="💨",
-        Sparkles="✨", Trail="✨", Beam="🌉", Attachment="📎",
-        ClickDetector="👆", ProximityPrompt="🔔", BodyVelocity="💨",
-        BodyPosition="📍", BodyGyro="🌀", ForceField="🛡️",
-        HumanoidRootPart="🧍", Baseplate="🟦", SpawnLocation="📍",
-        Seat="🪑", VehicleSeat="🚗", Accessory="🎩", Hat="🎩",
-        Shirt="👕", Pants="👖", BodyColors="🎨", Dialog="💬",
-        Hint="💡", Message="💬", BindableEvent="📡", BindableFunction="📡",
-        DataStore="💾", TeleportService="🚀", BadgeService="🏅",
-        GamePassService="🎟️", GroupService="👥", Chat="💬",
-        UserInputService="🎮", GuiService="🖥️", CoreGui="🖥️",
-        PlayerGui="🖥️", StarterPlayerScripts="📝", LocalPlayer="👤",
-        PlayerScripts="📝", Character="🧍", Mouse="🖱️",
-        ViewportFrame="🖼️", TextBox="⌨️", ImageButton="🖼️",
-        VideoFrame="🎬", UIStroke="✏️", UICorner="⬜",
-        UIPadding="📏", UIScale="📏", UIGridLayout="📋",
-        UIListLayout="📋", UIGradient="🌈", SurfaceGui="🖥️",
-        BillboardGui="📋", Service="⚙️", Game="🎮", Asset="💎",
-        Content="🖼️", Audio="🎵", PlaceId="📍", GameId="🆔",
-        Creator="👑", Light="💡", PointLight="💡", SpotLight="🔦",
-        SurfaceLight="💡", Explosion="💥", Clouds="☁️", Water="🌊",
-        Terrain="⛰️", Weld="🔩", Motor6D="⚙️", AnimationController="🎬",
-        Animator="🎬", HumanoidDescription="📋", BodyColors="🎨",
-        CharacterMesh="🧍", ShirtGraphic="🖼️", Head="👤",
-        Torso="👕", RightArm="💪", LeftArm="💪", RightLeg="🦵",
-        LeftLeg="🦵", BasePart="🧱", UnionOperation="🔗",
-        PartOperation="🔗", NegateOperation="🔗", SolidModel="📦",
-        Mesh="🔷", FileMesh="🔷", BlockMesh="🔷", CylinderMesh="🔷",
-        WedgePart="🔺", CornerWedgePart="🔻", TrussPart="🪜",
-        Platform="🟦", HopperBin="🎒", StarterCharacterScripts="📝",
-        StarterPlayer="👤", TextChatService="💬", VoiceChatService="🎙️",
-        VRService="🥽", ContextActionService="🔘", Stats="📊",
-        MemoryStoreService="💾", MessagingService="📡", SocialService="🌐",
-        CollectionService="📚", Debris="🗑️", PhysicsService="⚙️",
-        RunService="⚡", TweenService="🎯", PathfindingService="🗺️",
-        RaycastService="➡️", ReplicatedFirst="📦", TestService="🧪",
-        MarketplaceService="💎", InsertService="📥", ContentProvider="📤",
-        AssetService="💎", PolicyService="📋", ThumbnailGenerator="🖼️",
-        AvatarEditorService="🎨", AvatarService="🎨", ChatService="💬",
-        DataStoreService="💾", HttpService="🌐", LocalizationService="🌍",
-        LogService="📋", NetworkClient="📡", NetworkServer="📡",
-        PluginService="🔌", ProximityPromptService="🔔",
-        Selection="📦", SessionService="📋", StatsService="📊",
-        StudioService="🛠️", TextService="📝", TouchInputService="👆",
-        UserService="👤", Visit="🌍", VoiceChatInternal="🎙️"
-    }
-    return icons[obj.ClassName] or "📄"
+    local class = obj.ClassName
+    if class == "Workspace" then return "🌍"
+    elseif class == "Model" then return "📦"
+    elseif class == "Part" then return "🧱"
+    elseif class == "Script" then return "📜"
+    elseif class == "LocalScript" then return "📝"
+    elseif class == "ModuleScript" then return "📚"
+    elseif class == "Folder" then return "📁"
+    elseif class == "RemoteEvent" then return "📡"
+    elseif class == "RemoteFunction" then return "📡"
+    elseif class == "Tool" then return "🔧"
+    elseif class == "Sound" then return "🔊"
+    elseif class == "Humanoid" then return "🧍"
+    elseif class == "ScreenGui" then return "🖥️"
+    elseif class == "TextLabel" then return "📝"
+    elseif class == "TextButton" then return "🔘"
+    elseif class == "Frame" then return "⬜"
+    elseif class == "ImageLabel" then return "🖼️"
+    elseif class == "IntValue" then return "🔢"
+    elseif class == "StringValue" then return "🔤"
+    elseif class == "BoolValue" then return "✅"
+    elseif class == "NumberValue" then return "🔢"
+    elseif class == "ObjectValue" then return "📎"
+    elseif class == "Team" then return "👥"
+    elseif class == "Player" then return "👤"
+    elseif class == "Backpack" then return "🎒"
+    elseif class == "StarterGui" then return "🖥️"
+    elseif class == "StarterPack" then return "🎒"
+    elseif class == "Lighting" then return "💡"
+    elseif class == "ReplicatedStorage" then return "📦"
+    elseif class == "ServerStorage" then return "📦"
+    elseif class == "Players" then return "👥"
+    elseif class == "Texture" then return "🎨"
+    elseif class == "Decal" then return "🖼️"
+    elseif class == "SpecialMesh" then return "🔷"
+    elseif class == "Animation" then return "🎬"
+    elseif class == "ParticleEmitter" then return "✨"
+    elseif class == "Highlight" then return "✨"
+    elseif class == "Fire" then return "🔥"
+    elseif class == "Smoke" then return "💨"
+    elseif class == "Sparkles" then return "✨"
+    elseif class == "Trail" then return "✨"
+    elseif class == "Beam" then return "🌉"
+    elseif class == "Attachment" then return "📎"
+    elseif class == "ClickDetector" then return "👆"
+    elseif class == "ProximityPrompt" then return "🔔"
+    elseif class == "BodyVelocity" then return "💨"
+    elseif class == "BodyPosition" then return "📍"
+    elseif class == "BodyGyro" then return "🌀"
+    elseif class == "ForceField" then return "🛡️"
+    elseif class == "HumanoidRootPart" then return "🧍"
+    elseif class == "Baseplate" then return "🟦"
+    elseif class == "SpawnLocation" then return "📍"
+    elseif class == "Seat" then return "🪑"
+    elseif class == "VehicleSeat" then return "🚗"
+    elseif class == "Accessory" then return "🎩"
+    elseif class == "Hat" then return "🎩"
+    elseif class == "Shirt" then return "👕"
+    elseif class == "Pants" then return "👖"
+    elseif class == "BodyColors" then return "🎨"
+    elseif class == "Dialog" then return "💬"
+    elseif class == "Hint" then return "💡"
+    elseif class == "Message" then return "💬"
+    elseif class == "BindableEvent" then return "📡"
+    elseif class == "BindableFunction" then return "📡"
+    elseif class == "DataStore" then return "💾"
+    elseif class == "TeleportService" then return "🚀"
+    elseif class == "BadgeService" then return "🏅"
+    elseif class == "GamePassService" then return "🎟️"
+    elseif class == "GroupService" then return "👥"
+    elseif class == "Chat" then return "💬"
+    elseif class == "UserInputService" then return "🎮"
+    elseif class == "GuiService" then return "🖥️"
+    elseif class == "CoreGui" then return "🖥️"
+    elseif class == "PlayerGui" then return "🖥️"
+    elseif class == "StarterPlayerScripts" then return "📝"
+    elseif class == "LocalPlayer" then return "👤"
+    elseif class == "PlayerScripts" then return "📝"
+    elseif class == "Character" then return "🧍"
+    elseif class == "Mouse" then return "🖱️"
+    elseif class == "ViewportFrame" then return "🖼️"
+    elseif class == "TextBox" then return "⌨️"
+    elseif class == "ImageButton" then return "🖼️"
+    elseif class == "VideoFrame" then return "🎬"
+    elseif class == "UIStroke" then return "✏️"
+    elseif class == "UICorner" then return "⬜"
+    elseif class == "UIPadding" then return "📏"
+    elseif class == "UIScale" then return "📏"
+    elseif class == "UIGridLayout" then return "📋"
+    elseif class == "UIListLayout" then return "📋"
+    elseif class == "UIGradient" then return "🌈"
+    elseif class == "SurfaceGui" then return "🖥️"
+    elseif class == "BillboardGui" then return "📋"
+    elseif class == "Service" then return "⚙️"
+    elseif class == "Game" then return "🎮"
+    elseif class == "Asset" then return "💎"
+    elseif class == "Content" then return "🖼️"
+    elseif class == "Audio" then return "🎵"
+    elseif class == "PlaceId" then return "📍"
+    elseif class == "GameId" then return "🆔"
+    elseif class == "Creator" then return "👑"
+    elseif class == "Light" then return "💡"
+    elseif class == "PointLight" then return "💡"
+    elseif class == "SpotLight" then return "🔦"
+    elseif class == "SurfaceLight" then return "💡"
+    elseif class == "Explosion" then return "💥"
+    elseif class == "Clouds" then return "☁️"
+    elseif class == "Water" then return "🌊"
+    elseif class == "Terrain" then return "⛰️"
+    elseif class == "Weld" then return "🔩"
+    elseif class == "Motor6D" then return "⚙️"
+    elseif class == "AnimationController" then return "🎬"
+    elseif class == "Animator" then return "🎬"
+    elseif class == "HumanoidDescription" then return "📋"
+    elseif class == "CharacterMesh" then return "🧍"
+    elseif class == "ShirtGraphic" then return "🖼️"
+    elseif class == "Head" then return "👤"
+    elseif class == "Torso" then return "👕"
+    elseif class == "RightArm" then return "💪"
+    elseif class == "LeftArm" then return "💪"
+    elseif class == "RightLeg" then return "🦵"
+    elseif class == "LeftLeg" then return "🦵"
+    elseif class == "BasePart" then return "🧱"
+    elseif class == "UnionOperation" then return "🔗"
+    elseif class == "PartOperation" then return "🔗"
+    elseif class == "NegateOperation" then return "🔗"
+    elseif class == "SolidModel" then return "📦"
+    elseif class == "Mesh" then return "🔷"
+    elseif class == "FileMesh" then return "🔷"
+    elseif class == "BlockMesh" then return "🔷"
+    elseif class == "CylinderMesh" then return "🔷"
+    elseif class == "WedgePart" then return "🔺"
+    elseif class == "CornerWedgePart" then return "🔻"
+    elseif class == "TrussPart" then return "🪜"
+    elseif class == "Platform" then return "🟦"
+    elseif class == "HopperBin" then return "🎒"
+    elseif class == "StarterCharacterScripts" then return "📝"
+    elseif class == "StarterPlayer" then return "👤"
+    elseif class == "TextChatService" then return "💬"
+    elseif class == "VoiceChatService" then return "🎙️"
+    elseif class == "VRService" then return "🥽"
+    elseif class == "ContextActionService" then return "🔘"
+    elseif class == "Stats" then return "📊"
+    elseif class == "MemoryStoreService" then return "💾"
+    elseif class == "MessagingService" then return "📡"
+    elseif class == "SocialService" then return "🌐"
+    elseif class == "CollectionService" then return "📚"
+    elseif class == "Debris" then return "🗑️"
+    elseif class == "PhysicsService" then return "⚙️"
+    elseif class == "RunService" then return "⚡"
+    elseif class == "TweenService" then return "🎯"
+    elseif class == "PathfindingService" then return "🗺️"
+    elseif class == "RaycastService" then return "➡️"
+    elseif class == "ReplicatedFirst" then return "📦"
+    elseif class == "TestService" then return "🧪"
+    elseif class == "MarketplaceService" then return "💎"
+    elseif class == "InsertService" then return "📥"
+    elseif class == "ContentProvider" then return "📤"
+    elseif class == "AssetService" then return "💎"
+    elseif class == "PolicyService" then return "📋"
+    elseif class == "ThumbnailGenerator" then return "🖼️"
+    elseif class == "AvatarEditorService" then return "🎨"
+    elseif class == "AvatarService" then return "🎨"
+    elseif class == "ChatService" then return "💬"
+    elseif class == "DataStoreService" then return "💾"
+    elseif class == "HttpService" then return "🌐"
+    elseif class == "LocalizationService" then return "🌍"
+    elseif class == "LogService" then return "📋"
+    elseif class == "NetworkClient" then return "📡"
+    elseif class == "NetworkServer" then return "📡"
+    elseif class == "PluginService" then return "🔌"
+    elseif class == "ProximityPromptService" then return "🔔"
+    elseif class == "Selection" then return "📦"
+    elseif class == "SessionService" then return "📋"
+    elseif class == "StatsService" then return "📊"
+    elseif class == "StudioService" then return "🛠️"
+    elseif class == "TextService" then return "📝"
+    elseif class == "TouchInputService" then return "👆"
+    elseif class == "UserService" then return "👤"
+    elseif class == "Visit" then return "🌍"
+    elseif class == "VoiceChatInternal" then return "🎙️"
+    else return "📄"
+    end
 end
 
--- Toggle button
-local Toggle = Instance.new("TextButton")
-Toggle.Size = UDim2.new(0, 40, 0, 40)
-Toggle.Position = UDim2.new(0, 10, 0, 10)
-Toggle.Text = "🌍"
-Toggle.TextSize = 20
-Toggle.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-Toggle.BorderSizePixel = 0
-Toggle.Parent = game.CoreGui
+-- Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "WorldExplorer"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
 
--- Main GUI
-local GUI = Instance.new("ScreenGui")
-GUI.Name = "WorldExplorer"
-GUI.ResetOnSpawn = false
-GUI.Enabled = false
-GUI.Parent = game.CoreGui
-
--- Window
+-- Main frame
 local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 900, 0, 600)
-Main.Position = UDim2.new(0.5, -450, 0.5, -300)
+Main.Size = UDim2.new(0, 800, 0, 500)
+Main.Position = UDim2.new(0.5, -400, 0.5, -250)
 Main.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 Main.BorderSizePixel = 0
-Main.Parent = GUI
+Main.Parent = ScreenGui
 
 -- Title
-local TitleBar = Instance.new("Frame")
-TitleBar.Size = UDim2.new(1, 0, 0, 30)
-TitleBar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-TitleBar.BorderSizePixel = 0
-TitleBar.Parent = Main
-
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -30, 1, 0)
-Title.Text = "🌍 World Explorer"
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Text = "🌍 World Explorer v5.0"
 Title.TextColor3 = Color3.new(1, 1, 1)
 Title.TextSize = 14
 Title.Font = Enum.Font.GothamBold
-Title.BackgroundTransparency = 1
-Title.Parent = TitleBar
-
-local Close = Instance.new("TextButton")
-Close.Size = UDim2.new(0, 30, 0, 30)
-Close.Position = UDim2.new(1, -30, 0, 0)
-Close.Text = "✕"
-Close.TextColor3 = Color3.new(1, 0, 0)
-Close.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-Close.Parent = TitleBar
-Close.MouseButton1Click:Connect(function()
-    GUI.Enabled = false
-    Toggle.Text = "🌍"
-end)
-
--- Dragging
-local drag, dragStart, startPos
-TitleBar.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        drag = true
-        dragStart = input.Position
-        startPos = Main.Position
-    end
-end)
-TitleBar.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement and drag then
-        local delta = input.Position - dragStart
-        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
-end)
-TitleBar.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        drag = false
-    end
-end)
-
--- Simple tabs
-local ExplorerTab = Instance.new("Frame")
-ExplorerTab.Size = UDim2.new(0, 350, 1, -30)
-ExplorerTab.Position = UDim2.new(0, 0, 0, 30)
-ExplorerTab.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-ExplorerTab.Parent = Main
-
-local ScriptsTab = Instance.new("Frame")
-ScriptsTab.Size = UDim2.new(0, 350, 1, -30)
-ScriptsTab.Position = UDim2.new(0, 0, 0, 30)
-ScriptsTab.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-ScriptsTab.Visible = false
-ScriptsTab.Parent = Main
-
--- Tab buttons
-local ExplorerBtn = Instance.new("TextButton")
-ExplorerBtn.Size = UDim2.new(0, 100, 0, 25)
-ExplorerBtn.Position = UDim2.new(0, 0, 0, 0)
-ExplorerBtn.Text = "🌍 Explorer"
-ExplorerBtn.TextSize = 11
-ExplorerBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-ExplorerBtn.BorderSizePixel = 0
-ExplorerBtn.Parent = Main
-
-local ScriptsBtn = Instance.new("TextButton")
-ScriptsBtn.Size = UDim2.new(0, 100, 0, 25)
-ScriptsBtn.Position = UDim2.new(0, 100, 0, 0)
-ScriptsBtn.Text = "📜 Scripts"
-ScriptsBtn.TextSize = 11
-ScriptsBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
-ScriptsBtn.BorderSizePixel = 0
-ScriptsBtn.Parent = Main
-
-ExplorerBtn.MouseButton1Click:Connect(function()
-    ExplorerTab.Visible = true
-    ScriptsTab.Visible = false
-    ExplorerBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-    ScriptsBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
-end)
-
-ScriptsBtn.MouseButton1Click:Connect(function()
-    ExplorerTab.Visible = false
-    ScriptsTab.Visible = true
-    ExplorerBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
-    ScriptsBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-end)
+Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+Title.Parent = Main
 
 -- Explorer list
 local ExplorerList = Instance.new("ScrollingFrame")
-ExplorerList.Size = UDim2.new(1, -10, 1, -10)
-ExplorerList.Position = UDim2.new(0, 5, 0, 5)
+ExplorerList.Size = UDim2.new(0, 350, 1, -30)
+ExplorerList.Position = UDim2.new(0, 0, 0, 30)
 ExplorerList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 ExplorerList.BorderSizePixel = 0
 ExplorerList.CanvasSize = UDim2.new(0, 0, 0, 0)
 ExplorerList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 ExplorerList.ScrollBarThickness = 6
-ExplorerList.Parent = ExplorerTab
+ExplorerList.Parent = Main
 
--- Scripts list
-local ScriptsList = Instance.new("ScrollingFrame")
-ScriptsList.Size = UDim2.new(1, -10, 1, -10)
-ScriptsList.Position = UDim2.new(0, 5, 0, 5)
-ScriptsList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-ScriptsList.BorderSizePixel = 0
-ScriptsList.CanvasSize = UDim2.new(0, 0, 0, 0)
-ScriptsList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-ScriptsList.ScrollBarThickness = 6
-ScriptsList.Parent = ScriptsTab
-
--- Properties panel
-local PropsFrame = Instance.new("Frame")
-PropsFrame.Size = UDim2.new(0, 250, 1, -30)
-PropsFrame.Position = UDim2.new(0, 350, 0, 30)
-PropsFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-PropsFrame.Parent = Main
-
+-- Properties list
 local PropsList = Instance.new("ScrollingFrame")
-PropsList.Size = UDim2.new(1, -10, 1, -10)
-PropsList.Position = UDim2.new(0, 5, 0, 5)
+PropsList.Size = UDim2.new(0, 200, 1, -30)
+PropsList.Position = UDim2.new(0, 350, 0, 30)
 PropsList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 PropsList.BorderSizePixel = 0
 PropsList.CanvasSize = UDim2.new(0, 0, 0, 0)
 PropsList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 PropsList.ScrollBarThickness = 6
-PropsList.Parent = PropsFrame
+PropsList.Parent = Main
 
--- Editor panel
-local EditorFrame = Instance.new("Frame")
-EditorFrame.Size = UDim2.new(1, -600, 1, -30)
-EditorFrame.Position = UDim2.new(0, 600, 0, 30)
-EditorFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-EditorFrame.Parent = Main
-
+-- Script editor
 local ScriptBox = Instance.new("TextBox")
-ScriptBox.Size = UDim2.new(1, -10, 1, -35)
-ScriptBox.Position = UDim2.new(0, 5, 0, 5)
+ScriptBox.Size = UDim2.new(0, 250, 1, -30)
+ScriptBox.Position = UDim2.new(0, 550, 0, 30)
 ScriptBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 ScriptBox.TextColor3 = Color3.fromRGB(0, 255, 100)
 ScriptBox.Text = ""
@@ -266,30 +261,9 @@ ScriptBox.TextWrapped = true
 ScriptBox.Font = Enum.Font.Code
 ScriptBox.TextSize = 12
 ScriptBox.ClearTextOnFocus = false
-ScriptBox.Parent = EditorFrame
+ScriptBox.Parent = Main
 
-local SaveBtn = Instance.new("TextButton")
-SaveBtn.Size = UDim2.new(0, 70, 0, 25)
-SaveBtn.Position = UDim2.new(1, -145, 0, 0)
-SaveBtn.Text = "💾 Save"
-SaveBtn.TextSize = 11
-SaveBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
-SaveBtn.BorderSizePixel = 0
-SaveBtn.Parent = EditorFrame
-
-local RunBtn = Instance.new("TextButton")
-RunBtn.Size = UDim2.new(0, 70, 0, 25)
-RunBtn.Position = UDim2.new(1, -70, 0, 0)
-RunBtn.Text = "▶ Run"
-RunBtn.TextSize = 11
-RunBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
-RunBtn.BorderSizePixel = 0
-RunBtn.Parent = EditorFrame
-
--- State
-local currentScript = nil
-
--- Add row
+-- Add row function
 local function addRow(parent, text, y, obj)
     local row = Instance.new("TextButton")
     row.Size = UDim2.new(1, -10, 0, 20)
@@ -302,27 +276,26 @@ local function addRow(parent, text, y, obj)
     row.TextColor3 = Color3.fromRGB(220, 220, 220)
     row.Parent = parent
     
-    -- Single click: properties
     row.MouseButton1Click:Connect(function()
         PropsList:ClearAllChildren()
         local yPos = 0
         
         local function addProp(name, value)
             local label = Instance.new("TextLabel")
-            label.Size = UDim2.new(0, 100, 0, 20)
+            label.Size = UDim2.new(0, 80, 0, 20)
             label.Position = UDim2.new(0, 5, 0, yPos)
             label.Text = name
             label.TextColor3 = Color3.fromRGB(255, 200, 100)
-            label.TextSize = 11
+            label.TextSize = 10
             label.BackgroundTransparency = 1
             label.Parent = PropsList
             
             local val = Instance.new("TextLabel")
-            val.Size = UDim2.new(1, -110, 0, 20)
-            val.Position = UDim2.new(0, 105, 0, yPos)
+            val.Size = UDim2.new(1, -90, 0, 20)
+            val.Position = UDim2.new(0, 85, 0, yPos)
             val.Text = tostring(value)
             val.TextColor3 = Color3.fromRGB(200, 200, 200)
-            val.TextSize = 11
+            val.TextSize = 10
             val.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
             val.Parent = PropsList
             
@@ -336,8 +309,6 @@ local function addRow(parent, text, y, obj)
         if obj:IsA("BasePart") then
             addProp("Position", obj.Position)
             addProp("Size", obj.Size)
-            addProp("Color", obj.Color)
-            addProp("Material", obj.Material)
         elseif obj:IsA("Script") or obj:IsA("LocalScript") then
             addProp("Source", obj.Source)
             addProp("Disabled", obj.Disabled)
@@ -353,15 +324,14 @@ local function addRow(parent, text, y, obj)
         PropsList.CanvasSize = UDim2.new(0, 0, 0, yPos)
     end)
     
-    -- Double click: edit script
+    -- Double click to edit script
     row.MouseButton1DoubleClick:Connect(function()
         if obj:IsA("LuaSourceContainer") then
-            currentScript = obj
             ScriptBox.Text = obj.Source
         end
     end)
     
-    -- Right click: copy path
+    -- Right click to copy path
     row.MouseButton2Click:Connect(function()
         if setclipboard then
             setclipboard(obj:GetFullName())
@@ -408,72 +378,8 @@ local function buildExplorer()
     ExplorerList.CanvasSize = UDim2.new(0, 0, 0, y)
 end
 
--- Build scripts
-local function buildScripts()
-    ScriptsList:ClearAllChildren()
-    local y = 0
-    
-    for _, obj in ipairs(game:GetDescendants()) do
-        if obj:IsA("LuaSourceContainer") then
-            addRow(ScriptsList, getIcon(obj) .. " " .. obj:GetFullName(), y, obj)
-            y = y + 20
-        end
-    end
-    
-    ScriptsList.CanvasSize = UDim2.new(0, 0, 0, y)
-end
-
--- Save button
-SaveBtn.MouseButton1Click:Connect(function()
-    if currentScript then
-        local path = currentScript:GetFullName()
-        local newSource = ScriptBox.Text
-        local code = [[
-            local target
-            for _, obj in ipairs(game:GetDescendants()) do
-                if obj:GetFullName() == ']] .. path .. [[' then
-                    target = obj
-                    break
-                end
-            end
-            if target then
-                target.Source = ']] .. newSource:gsub("'", "\\'") .. [['
-                if target:IsA("Script") or target:IsA("LocalScript") then
-                    target.Disabled = true
-                    task.wait(0.05)
-                    target.Disabled = false
-                    print("🔄 Script recompiled!")
-                end
-            end
-        ]]
-        execServer(code)
-        print("✅ Script saved & recompiled for everyone!")
-    end
-end)
-
--- Run button
-RunBtn.MouseButton1Click:Connect(function()
-    local code = ScriptBox.Text
-    if code and code ~= "" then
-        execServer(code)
-    end
-end)
-
--- Toggle
-Toggle.MouseButton1Click:Connect(function()
-    GUI.Enabled = not GUI.Enabled
-    if GUI.Enabled then
-        Toggle.Text = "✕"
-        Toggle.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-    else
-        Toggle.Text = "🌍"
-        Toggle.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-    end
-end)
-
 -- Build immediately
 buildExplorer()
-buildScripts()
 
-print("✅ World Explorer loaded!")
+print("✅ World Explorer v5.0 loaded!")
 print("💎 Objects: " .. #game:GetDescendants())
