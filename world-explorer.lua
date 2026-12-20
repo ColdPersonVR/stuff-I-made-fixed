@@ -1,20 +1,16 @@
 --[[
-    🌍 WORLD EXPLORER v4.1 - INSTANT LOAD
-    Optimized for Delta - No waiting
+    🌍 WORLD EXPLORER v4.2 - MINIMAL WORKING
 ]]
-
-local VERSION = "4.1"
-print("🌍 World Explorer v" .. VERSION .. " loading...")
+print("Loading World Explorer...")
 
 -- Services
 local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 
--- Server execution
+-- Server exec
 local function execServer(code)
     local remote = Instance.new("RemoteEvent")
-    remote.Name = "WEServer_" .. HttpService:GenerateGUID(false)
+    remote.Name = "WE_" .. HttpService:GenerateGUID(false)
     remote.Parent = game:GetService("ReplicatedStorage")
     remote.OnServerEvent:Connect(function(plr, script)
         if plr == Players.LocalPlayer then
@@ -28,43 +24,17 @@ local function execServer(code)
     remote:Destroy()
 end
 
--- Script reload
-local function reloadScript(instance, newSource)
-    local path = instance:GetFullName()
-    local code = [[
-        local target
-        for _, obj in ipairs(game:GetDescendants()) do
-            if obj:GetFullName() == ']] .. path .. [[' then
-                target = obj
-                break
-            end
-        end
-        if target then
-            target.Source = ']] .. newSource:gsub("'", "\\'") .. [['
-            if target:IsA("Script") or target:IsA("LocalScript") then
-                target.Disabled = true
-                task.wait(0.05)
-                target.Disabled = false
-                print("🔄 Script recompiled: " .. target:GetFullName())
-            end
-        end
-    ]]
-    execServer(code)
-end
-
--- Compact icon system
-local function getIcon(instance)
-    local class = instance.ClassName
+-- Icon
+local function getIcon(obj)
     local icons = {
         Workspace="🌍", Model="📦", Part="🧱", Script="📜",
-        LocalScript="📝", ModuleScript="📚", RemoteEvent="📡",
-        RemoteFunction="📡", Folder="📁", Tool="🔧", Camera="📷",
+        LocalScript="📝", ModuleScript="📚", Folder="📁",
+        RemoteEvent="📡", RemoteFunction="📡", Tool="🔧",
         Sound="🔊", Humanoid="🧍", MeshPart="🧊", ScreenGui="🖥️",
-        TextLabel="📝", TextButton="🔘", ImageLabel="🖼️", Frame="⬜",
-        ScrollingFrame="📜", IntValue="🔢", NumberValue="🔢",
-        StringValue="🔤", BoolValue="✅", Color3Value="🎨",
-        ObjectValue="📎", Team="👥", Player="👤", Backpack="🎒",
-        StarterGui="🖥️", StarterPack="🎒", Lighting="💡",
+        TextLabel="📝", TextButton="🔘", Frame="⬜", ImageLabel="🖼️",
+        IntValue="🔢", StringValue="🔤", BoolValue="✅", NumberValue="🔢",
+        ObjectValue="📎", Color3Value="🎨", Team="👥", Player="👤",
+        Backpack="🎒", StarterGui="🖥️", StarterPack="🎒", Lighting="💡",
         ReplicatedStorage="📦", ServerStorage="📦", Players="👥",
         Texture="🎨", Decal="🖼️", SpecialMesh="🔷", Animation="🎬",
         ParticleEmitter="✨", Highlight="✨", Fire="🔥", Smoke="💨",
@@ -113,36 +83,35 @@ local function getIcon(instance)
         StudioService="🛠️", TextService="📝", TouchInputService="👆",
         UserService="👤", Visit="🌍", VoiceChatInternal="🎙️"
     }
-    return icons[class] or "📄"
+    return icons[obj.ClassName] or "📄"
 end
 
 -- Toggle button
-local ToggleButton = Instance.new("TextButton")
-ToggleButton.Size = UDim2.new(0, 40, 0, 40)
-ToggleButton.Position = UDim2.new(0, 10, 0, 10)
-ToggleButton.Text = "🌍"
-ToggleButton.TextSize = 20
-ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-ToggleButton.BorderSizePixel = 0
-ToggleButton.Parent = game.CoreGui
+local Toggle = Instance.new("TextButton")
+Toggle.Size = UDim2.new(0, 40, 0, 40)
+Toggle.Position = UDim2.new(0, 10, 0, 10)
+Toggle.Text = "🌍"
+Toggle.TextSize = 20
+Toggle.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+Toggle.BorderSizePixel = 0
+Toggle.Parent = game.CoreGui
 
 -- Main GUI
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "WorldExplorer"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.Enabled = false
-ScreenGui.Parent = game.CoreGui
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "WorldExplorer"
+GUI.ResetOnSpawn = false
+GUI.Enabled = false
+GUI.Parent = game.CoreGui
 
 -- Window
 local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 1000, 0, 650)
-Main.Position = UDim2.new(0.5, -500, 0.5, -325)
+Main.Size = UDim2.new(0, 900, 0, 600)
+Main.Position = UDim2.new(0.5, -450, 0.5, -300)
 Main.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 Main.BorderSizePixel = 0
-Main.Active = true
-Main.Parent = ScreenGui
+Main.Parent = GUI
 
--- Title bar
+-- Title
 local TitleBar = Instance.new("Frame")
 TitleBar.Size = UDim2.new(1, 0, 0, 30)
 TitleBar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
@@ -150,109 +119,98 @@ TitleBar.BorderSizePixel = 0
 TitleBar.Parent = Main
 
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -60, 1, 0)
-Title.Text = "🌍 World Explorer v" .. VERSION .. " [Server-Sided]"
+Title.Size = UDim2.new(1, -30, 1, 0)
+Title.Text = "🌍 World Explorer"
 Title.TextColor3 = Color3.new(1, 1, 1)
 Title.TextSize = 14
 Title.Font = Enum.Font.GothamBold
 Title.BackgroundTransparency = 1
 Title.Parent = TitleBar
 
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 30, 0, 30)
-CloseBtn.Position = UDim2.new(1, -30, 0, 0)
-CloseBtn.Text = "✕"
-CloseBtn.TextColor3 = Color3.new(1, 0, 0)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-CloseBtn.TextSize = 16
-CloseBtn.Parent = TitleBar
-CloseBtn.MouseButton1Click:Connect(function()
-    ScreenGui.Enabled = false
-    ToggleButton.Text = "🌍"
-    ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 30, 0, 30)
+Close.Position = UDim2.new(1, -30, 0, 0)
+Close.Text = "✕"
+Close.TextColor3 = Color3.new(1, 0, 0)
+Close.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+Close.Parent = TitleBar
+Close.MouseButton1Click:Connect(function()
+    GUI.Enabled = false
+    Toggle.Text = "🌍"
 end)
 
 -- Dragging
-local dragging, dragStart, startPos
+local drag, dragStart, startPos
 TitleBar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
+        drag = true
         dragStart = input.Position
         startPos = Main.Position
     end
 end)
 TitleBar.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement and dragging then
+    if input.UserInputType == Enum.UserInputType.MouseMovement and drag then
         local delta = input.Position - dragStart
         Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
     end
 end)
 TitleBar.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
+        drag = false
     end
 end)
 
--- Tabs
-local Tabs = {}
-local tabButtons = {}
-local tabNames = {"Explorer", "Assets", "Scripts", "Search"}
-local tabIcons = {"🌍", "💎", "📜", "🔍"}
+-- Simple tabs
+local ExplorerTab = Instance.new("Frame")
+ExplorerTab.Size = UDim2.new(0, 350, 1, -30)
+ExplorerTab.Position = UDim2.new(0, 0, 0, 30)
+ExplorerTab.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ExplorerTab.Parent = Main
 
-for i, name in ipairs(tabNames) do
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 90, 0, 25)
-    btn.Position = UDim2.new(0, (i-1)*90, 0, 32)
-    btn.Text = tabIcons[i] .. " " .. name
-    btn.TextSize = 11
-    btn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
-    btn.BorderSizePixel = 0
-    btn.Parent = Main
-    tabButtons[name] = btn
-    btn.MouseButton1Click:Connect(function()
-        for _, tab in pairs(Tabs) do
-            tab.Visible = false
-        end
-        if Tabs[name] then
-            Tabs[name].Visible = true
-        end
-        for _, b in pairs(tabButtons) do
-            b.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
-        end
-        btn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-    end)
-end
+local ScriptsTab = Instance.new("Frame")
+ScriptsTab.Size = UDim2.new(0, 350, 1, -30)
+ScriptsTab.Position = UDim2.new(0, 0, 0, 30)
+ScriptsTab.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ScriptsTab.Visible = false
+ScriptsTab.Parent = Main
 
--- Create tab frames
-local function createTab(name)
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(0, 350, 1, -60)
-    frame.Position = UDim2.new(0, 0, 0, 60)
-    frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-    frame.BorderSizePixel = 0
-    frame.Visible = false
-    frame.Parent = Main
-    Tabs[name] = frame
-    return frame
-end
+-- Tab buttons
+local ExplorerBtn = Instance.new("TextButton")
+ExplorerBtn.Size = UDim2.new(0, 100, 0, 25)
+ExplorerBtn.Position = UDim2.new(0, 0, 0, 0)
+ExplorerBtn.Text = "🌍 Explorer"
+ExplorerBtn.TextSize = 11
+ExplorerBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+ExplorerBtn.BorderSizePixel = 0
+ExplorerBtn.Parent = Main
 
--- Explorer Tab
-local ExplorerTab = createTab("Explorer")
+local ScriptsBtn = Instance.new("TextButton")
+ScriptsBtn.Size = UDim2.new(0, 100, 0, 25)
+ScriptsBtn.Position = UDim2.new(0, 100, 0, 0)
+ScriptsBtn.Text = "📜 Scripts"
+ScriptsBtn.TextSize = 11
+ScriptsBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+ScriptsBtn.BorderSizePixel = 0
+ScriptsBtn.Parent = Main
 
-local SearchBox = Instance.new("TextBox")
-SearchBox.Size = UDim2.new(1, -10, 0, 25)
-SearchBox.Position = UDim2.new(0, 5, 0, 5)
-SearchBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-SearchBox.Text = ""
-SearchBox.PlaceholderText = "🔍 Filter..."
-SearchBox.TextColor3 = Color3.new(1, 1, 1)
-SearchBox.TextSize = 12
-SearchBox.ClearTextOnFocus = false
-SearchBox.Parent = ExplorerTab
+ExplorerBtn.MouseButton1Click:Connect(function()
+    ExplorerTab.Visible = true
+    ScriptsTab.Visible = false
+    ExplorerBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    ScriptsBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+end)
 
+ScriptsBtn.MouseButton1Click:Connect(function()
+    ExplorerTab.Visible = false
+    ScriptsTab.Visible = true
+    ExplorerBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+    ScriptsBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+end)
+
+-- Explorer list
 local ExplorerList = Instance.new("ScrollingFrame")
-ExplorerList.Size = UDim2.new(1, -10, 1, -35)
-ExplorerList.Position = UDim2.new(0, 5, 0, 35)
+ExplorerList.Size = UDim2.new(1, -10, 1, -10)
+ExplorerList.Position = UDim2.new(0, 5, 0, 5)
 ExplorerList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 ExplorerList.BorderSizePixel = 0
 ExplorerList.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -260,76 +218,27 @@ ExplorerList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 ExplorerList.ScrollBarThickness = 6
 ExplorerList.Parent = ExplorerTab
 
--- Assets Tab
-local AssetsTab = createTab("Assets")
+-- Scripts list
+local ScriptsList = Instance.new("ScrollingFrame")
+ScriptsList.Size = UDim2.new(1, -10, 1, -10)
+ScriptsList.Position = UDim2.new(0, 5, 0, 5)
+ScriptsList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ScriptsList.BorderSizePixel = 0
+ScriptsList.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScriptsList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+ScriptsList.ScrollBarThickness = 6
+ScriptsList.Parent = ScriptsTab
 
-local AssetList = Instance.new("ScrollingFrame")
-AssetList.Size = UDim2.new(1, -10, 1, -10)
-AssetList.Position = UDim2.new(0, 5, 0, 5)
-AssetList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-AssetList.BorderSizePixel = 0
-AssetList.CanvasSize = UDim2.new(0, 0, 0, 0)
-AssetList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-AssetList.ScrollBarThickness = 6
-AssetList.Parent = AssetsTab
-
--- Scripts Tab
-local ScriptsTab = createTab("Scripts")
-
-local ScriptList = Instance.new("ScrollingFrame")
-ScriptList.Size = UDim2.new(1, -10, 1, -10)
-ScriptList.Position = UDim2.new(0, 5, 0, 5)
-ScriptList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-ScriptList.BorderSizePixel = 0
-ScriptList.CanvasSize = UDim2.new(0, 0, 0, 0)
-ScriptList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-ScriptList.ScrollBarThickness = 6
-ScriptList.Parent = ScriptsTab
-
--- Search Tab
-local SearchTab = createTab("Search")
-
-local SearchInput = Instance.new("TextBox")
-SearchInput.Size = UDim2.new(1, -10, 0, 25)
-SearchInput.Position = UDim2.new(0, 5, 0, 5)
-SearchInput.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-SearchInput.Text = ""
-SearchInput.PlaceholderText = "🔍 Search all instances..."
-SearchInput.TextColor3 = Color3.new(1, 1, 1)
-SearchInput.TextSize = 12
-SearchInput.ClearTextOnFocus = false
-SearchInput.Parent = SearchTab
-
-local SearchResults = Instance.new("ScrollingFrame")
-SearchResults.Size = UDim2.new(1, -10, 1, -35)
-SearchResults.Position = UDim2.new(0, 5, 0, 35)
-SearchResults.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-SearchResults.BorderSizePixel = 0
-SearchResults.CanvasSize = UDim2.new(0, 0, 0, 0)
-SearchResults.AutomaticCanvasSize = Enum.AutomaticSize.Y
-SearchResults.ScrollBarThickness = 6
-SearchResults.Parent = SearchTab
-
--- Properties Panel
+-- Properties panel
 local PropsFrame = Instance.new("Frame")
-PropsFrame.Size = UDim2.new(0, 250, 1, -60)
-PropsFrame.Position = UDim2.new(0, 350, 0, 60)
+PropsFrame.Size = UDim2.new(0, 250, 1, -30)
+PropsFrame.Position = UDim2.new(0, 350, 0, 30)
 PropsFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-PropsFrame.BorderSizePixel = 0
 PropsFrame.Parent = Main
 
-local PropsTitle = Instance.new("TextLabel")
-PropsTitle.Size = UDim2.new(1, 0, 0, 25)
-PropsTitle.Text = "Properties"
-PropsTitle.TextColor3 = Color3.new(1, 1, 1)
-PropsTitle.TextSize = 13
-PropsTitle.Font = Enum.Font.GothamBold
-PropsTitle.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-PropsTitle.Parent = PropsFrame
-
 local PropsList = Instance.new("ScrollingFrame")
-PropsList.Size = UDim2.new(1, -10, 1, -30)
-PropsList.Position = UDim2.new(0, 5, 0, 30)
+PropsList.Size = UDim2.new(1, -10, 1, -10)
+PropsList.Position = UDim2.new(0, 5, 0, 5)
 PropsList.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 PropsList.BorderSizePixel = 0
 PropsList.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -337,26 +246,16 @@ PropsList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 PropsList.ScrollBarThickness = 6
 PropsList.Parent = PropsFrame
 
--- Script Editor Panel
+-- Editor panel
 local EditorFrame = Instance.new("Frame")
-EditorFrame.Size = UDim2.new(1, -600, 1, -60)
-EditorFrame.Position = UDim2.new(0, 600, 0, 60)
+EditorFrame.Size = UDim2.new(1, -600, 1, -30)
+EditorFrame.Position = UDim2.new(0, 600, 0, 30)
 EditorFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-EditorFrame.BorderSizePixel = 0
 EditorFrame.Parent = Main
-
-local EditorTitle = Instance.new("TextLabel")
-EditorTitle.Size = UDim2.new(1, -150, 0, 25)
-EditorTitle.Text = "Script Editor"
-EditorTitle.TextColor3 = Color3.new(1, 1, 1)
-EditorTitle.TextSize = 13
-EditorTitle.Font = Enum.Font.GothamBold
-EditorTitle.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-EditorTitle.Parent = EditorFrame
 
 local ScriptBox = Instance.new("TextBox")
 ScriptBox.Size = UDim2.new(1, -10, 1, -35)
-ScriptBox.Position = UDim2.new(0, 5, 0, 30)
+ScriptBox.Position = UDim2.new(0, 5, 0, 5)
 ScriptBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 ScriptBox.TextColor3 = Color3.fromRGB(0, 255, 100)
 ScriptBox.Text = ""
@@ -369,7 +268,6 @@ ScriptBox.TextSize = 12
 ScriptBox.ClearTextOnFocus = false
 ScriptBox.Parent = EditorFrame
 
--- Save button
 local SaveBtn = Instance.new("TextButton")
 SaveBtn.Size = UDim2.new(0, 70, 0, 25)
 SaveBtn.Position = UDim2.new(1, -145, 0, 0)
@@ -378,14 +276,7 @@ SaveBtn.TextSize = 11
 SaveBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
 SaveBtn.BorderSizePixel = 0
 SaveBtn.Parent = EditorFrame
-SaveBtn.MouseButton1Click:Connect(function()
-    if currentScript then
-        reloadScript(currentScript, ScriptBox.Text)
-        print("✅ Script saved & recompiled for everyone!")
-    end
-end)
 
--- Run button
 local RunBtn = Instance.new("TextButton")
 RunBtn.Size = UDim2.new(0, 70, 0, 25)
 RunBtn.Position = UDim2.new(1, -70, 0, 0)
@@ -394,19 +285,12 @@ RunBtn.TextSize = 11
 RunBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
 RunBtn.BorderSizePixel = 0
 RunBtn.Parent = EditorFrame
-RunBtn.MouseButton1Click:Connect(function()
-    local code = ScriptBox.Text
-    if code and code ~= "" then
-        execServer(code)
-    end
-end)
 
 -- State
-local selectedInstance = nil
 local currentScript = nil
 
--- Add row function
-local function addRow(parent, text, y, instance)
+-- Add row
+local function addRow(parent, text, y, obj)
     local row = Instance.new("TextButton")
     row.Size = UDim2.new(1, -10, 0, 20)
     row.Position = UDim2.new(0, 5, 0, y)
@@ -418,8 +302,8 @@ local function addRow(parent, text, y, instance)
     row.TextColor3 = Color3.fromRGB(220, 220, 220)
     row.Parent = parent
     
+    -- Single click: properties
     row.MouseButton1Click:Connect(function()
-        selectedInstance = instance
         PropsList:ClearAllChildren()
         local yPos = 0
         
@@ -445,62 +329,53 @@ local function addRow(parent, text, y, instance)
             yPos = yPos + 22
         end
         
-        addProp("Name", instance.Name)
-        addProp("Class", instance.ClassName)
-        addProp("Parent", instance.Parent and instance.Parent.Name or "nil")
+        addProp("Name", obj.Name)
+        addProp("Class", obj.ClassName)
+        addProp("Parent", obj.Parent and obj.Parent.Name or "nil")
         
-        if instance:IsA("BasePart") then
-            addProp("Position", instance.Position)
-            addProp("Size", instance.Size)
-            addProp("Color", instance.Color)
-            addProp("Material", instance.Material)
-            addProp("Anchored", instance.Anchored)
-            addProp("CanCollide", instance.CanCollide)
-            if instance.MeshId and instance.MeshId ~= "" then
-                addProp("MeshId", instance.MeshId)
-            end
-        elseif instance:IsA("Script") or instance:IsA("LocalScript") then
-            addProp("Source", instance.Source)
-            addProp("Disabled", instance.Disabled)
-        elseif instance:IsA("Sound") then
-            addProp("SoundId", instance.SoundId)
-            addProp("Volume", instance.Volume)
-            addProp("Pitch", instance.Pitch)
-        elseif instance:IsA("Humanoid") then
-            addProp("Health", instance.Health)
-            addProp("MaxHealth", instance.MaxHealth)
-            addProp("WalkSpeed", instance.WalkSpeed)
-            addProp("JumpPower", instance.JumpPower)
-        elseif instance:IsA("Texture") or instance:IsA("Decal") then
-            addProp("TextureID", instance.TextureID)
+        if obj:IsA("BasePart") then
+            addProp("Position", obj.Position)
+            addProp("Size", obj.Size)
+            addProp("Color", obj.Color)
+            addProp("Material", obj.Material)
+        elseif obj:IsA("Script") or obj:IsA("LocalScript") then
+            addProp("Source", obj.Source)
+            addProp("Disabled", obj.Disabled)
+        elseif obj:IsA("Sound") then
+            addProp("SoundId", obj.SoundId)
+            addProp("Volume", obj.Volume)
+        elseif obj:IsA("Humanoid") then
+            addProp("Health", obj.Health)
+            addProp("MaxHealth", obj.MaxHealth)
+            addProp("WalkSpeed", obj.WalkSpeed)
         end
         
         PropsList.CanvasSize = UDim2.new(0, 0, 0, yPos)
     end)
     
+    -- Double click: edit script
     row.MouseButton1DoubleClick:Connect(function()
-        if instance:IsA("LuaSourceContainer") then
-            currentScript = instance
-            ScriptBox.Text = instance.Source
-            EditorTitle.Text = "📝 Editing: " .. instance:GetFullName()
+        if obj:IsA("LuaSourceContainer") then
+            currentScript = obj
+            ScriptBox.Text = obj.Source
         end
     end)
     
+    -- Right click: copy path
     row.MouseButton2Click:Connect(function()
         if setclipboard then
-            setclipboard(instance:GetFullName())
-            print("📋 Copied: " .. instance:GetFullName())
+            setclipboard(obj:GetFullName())
+            print("📋 Copied: " .. obj:GetFullName())
         end
     end)
     
     return row
 end
 
--- FAST build functions - no waiting
+-- Build explorer
 local function buildExplorer()
     ExplorerList:ClearAllChildren()
     local y = 0
-    local filter = SearchBox.Text:lower()
     
     local roots = {
         game:GetService("Workspace"), game:GetService("Players"),
@@ -512,24 +387,20 @@ local function buildExplorer()
     }
     
     local function addChildren(instance, depth)
-        if depth > 12 then return end
+        if depth > 10 then return end
         for _, child in ipairs(instance:GetChildren()) do
-            if filter == "" or child.Name:lower():find(filter) or child.ClassName:lower():find(filter) then
-                local indent = string.rep("  ", depth)
-                local text = indent .. getIcon(child) .. " " .. child.Name
-                addRow(ExplorerList, text, y, child)
-                y = y + 20
-            end
+            local indent = string.rep("  ", depth)
+            local text = indent .. getIcon(child) .. " " .. child.Name
+            addRow(ExplorerList, text, y, child)
+            y = y + 20
             addChildren(child, depth + 1)
         end
     end
     
     for _, root in ipairs(roots) do
         if root then
-            if filter == "" or root.Name:lower():find(filter) then
-                addRow(ExplorerList, getIcon(root) .. " " .. root.Name, y, root)
-                y = y + 20
-            end
+            addRow(ExplorerList, getIcon(root) .. " " .. root.Name, y, root)
+            y = y + 20
             addChildren(root, 1)
         end
     end
@@ -537,115 +408,72 @@ local function buildExplorer()
     ExplorerList.CanvasSize = UDim2.new(0, 0, 0, y)
 end
 
-SearchBox:GetPropertyChangedSignal("Text"):Connect(buildExplorer)
-
-local function buildAssets()
-    AssetList:ClearAllChildren()
-    local y = 0
-    
-    -- Game info
-    addRow(AssetList, "🎮 Game: " .. game.Name, y, game)
-    y = y + 20
-    addRow(AssetList, "📍 PlaceId: " .. game.PlaceId, y, game)
-    y = y + 20
-    addRow(AssetList, "🆔 GameId: " .. game.GameId, y, game)
-    y = y + 20
-    
-    y = y + 10
-    
-    -- Key services only (fast)
-    local services = {"Workspace", "Players", "Lighting", "ReplicatedStorage", "ServerStorage", "ServerScriptService", "StarterGui", "StarterPack", "StarterPlayer", "SoundService", "Teams", "Chat"}
-    
-    for _, svcName in ipairs(services) do
-        local success, svc = pcall(function()
-            return game:GetService(svcName)
-        end)
-        if success and svc then
-            addRow(AssetList, "⚙️ " .. svcName, y, svc)
-            y = y + 20
-        end
-    end
-    
-    y = y + 10
-    
-    -- Quick count
-    addRow(AssetList, "📊 Total: " .. #game:GetDescendants() .. " objects", y, game)
-    
-    AssetList.CanvasSize = UDim2.new(0, 0, 0, y)
-end
-
+-- Build scripts
 local function buildScripts()
-    ScriptList:ClearAllChildren()
+    ScriptsList:ClearAllChildren()
     local y = 0
     
     for _, obj in ipairs(game:GetDescendants()) do
         if obj:IsA("LuaSourceContainer") then
-            addRow(ScriptList, getIcon(obj) .. " " .. obj:GetFullName(), y, obj)
+            addRow(ScriptsList, getIcon(obj) .. " " .. obj:GetFullName(), y, obj)
             y = y + 20
         end
     end
     
-    ScriptList.CanvasSize = UDim2.new(0, 0, 0, y)
+    ScriptsList.CanvasSize = UDim2.new(0, 0, 0, y)
 end
 
-local function doSearch(query)
-    SearchResults:ClearAllChildren()
-    if #query < 2 then return end
-    
-    local y = 0
-    local results = 0
-    query = query:lower()
-    
-    for _, obj in ipairs(game:GetDescendants()) do
-        if obj.Name:lower():find(query) or obj.ClassName:lower():find(query) then
-            addRow(SearchResults, getIcon(obj) .. " " .. obj:GetFullName(), y, obj)
-            y = y + 20
-            results = results + 1
-            if results > 150 then break end
-        end
+-- Save button
+SaveBtn.MouseButton1Click:Connect(function()
+    if currentScript then
+        local path = currentScript:GetFullName()
+        local newSource = ScriptBox.Text
+        local code = [[
+            local target
+            for _, obj in ipairs(game:GetDescendants()) do
+                if obj:GetFullName() == ']] .. path .. [[' then
+                    target = obj
+                    break
+                end
+            end
+            if target then
+                target.Source = ']] .. newSource:gsub("'", "\\'") .. [['
+                if target:IsA("Script") or target:IsA("LocalScript") then
+                    target.Disabled = true
+                    task.wait(0.05)
+                    target.Disabled = false
+                    print("🔄 Script recompiled!")
+                end
+            end
+        ]]
+        execServer(code)
+        print("✅ Script saved & recompiled for everyone!")
     end
-    
-    SearchResults.CanvasSize = UDim2.new(0, 0, 0, y)
-end
+end)
 
-SearchInput:GetPropertyChangedSignal("Text"):Connect(function()
-    doSearch(SearchInput.Text)
+-- Run button
+RunBtn.MouseButton1Click:Connect(function()
+    local code = ScriptBox.Text
+    if code and code ~= "" then
+        execServer(code)
+    end
 end)
 
 -- Toggle
-ToggleButton.MouseButton1Click:Connect(function()
-    ScreenGui.Enabled = not ScreenGui.Enabled
-    if ScreenGui.Enabled then
-        ToggleButton.Text = "✕"
-        ToggleButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+Toggle.MouseButton1Click:Connect(function()
+    GUI.Enabled = not GUI.Enabled
+    if GUI.Enabled then
+        Toggle.Text = "✕"
+        Toggle.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
     else
-        ToggleButton.Text = "🌍"
-        ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+        Toggle.Text = "🌍"
+        Toggle.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
     end
 end)
 
--- Build immediately - NO LOADING BAR
+-- Build immediately
 buildExplorer()
-buildAssets()
 buildScripts()
 
--- Show default tab
-tabButtons["Explorer"].BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-Tabs["Explorer"].Visible = true
-
-print("🌍 World Explorer v" .. VERSION .. " loaded instantly!")
-print("💎 Total objects: " .. #game:GetDescendants())
-
--- Keybind
-UserInputService.InputBegan:Connect(function(input)
-    if input.KeyCode == Enum.KeyCode.RightShift then
-        ScreenGui.Enabled = not ScreenGui.Enabled
-        if ScreenGui.Enabled then
-            ToggleButton.Text = "✕"
-            ToggleButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-        else
-            ToggleButton.Text = "🌍"
-            ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-        end
-    end
-end)
+print("✅ World Explorer loaded!")
+print("💎 Objects: " .. #game:GetDescendants())
