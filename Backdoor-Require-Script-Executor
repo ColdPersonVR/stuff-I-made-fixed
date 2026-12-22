@@ -1,4 +1,4 @@
--- Delta Executor - Require Executor with X Button
+-- Delta Executor - Require Executor with Visible X Button
 
 local Players = game:GetService("Players")
 
@@ -30,17 +30,18 @@ Title.Font = Enum.Font.GothamBold
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = TitleBar
 
--- X Button (visible)
+-- X Button (separate from title bar, on top)
 local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 30, 0, 30)
-CloseBtn.Position = UDim2.new(1, -30, 0, 0)
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
+CloseBtn.Position = UDim2.new(1, -28, 0, 2)
 CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
 CloseBtn.BorderSizePixel = 0
 CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseBtn.TextSize = 16
+CloseBtn.TextSize = 14
 CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.Parent = TitleBar
+CloseBtn.ZIndex = 10  -- Make sure it's on top
+CloseBtn.Parent = Frame  -- Parent to Frame, not TitleBar
 
 -- Input
 local TextBox = Instance.new("TextBox")
@@ -87,7 +88,6 @@ end)
 
 -- Execution function
 local function ExecuteScript(scriptText)
-    -- Method 1: Direct
     local success, result = pcall(function()
         return loadstring("return " .. scriptText)()
     end)
@@ -96,7 +96,6 @@ local function ExecuteScript(scriptText)
         return true, result
     end
     
-    -- Method 2: Manual
     success, result = pcall(function()
         local id = scriptText:match("require%((%d+)%)")
         if not id then
