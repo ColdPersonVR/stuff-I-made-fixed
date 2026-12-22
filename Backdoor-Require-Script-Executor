@@ -1,8 +1,8 @@
--- Delta Executor - Fixed Require Executor with Close Button
+-- Delta Executor - Require Executor with X Button
 
 local Players = game:GetService("Players")
 
--- Simple GUI
+-- GUI
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
@@ -21,7 +21,7 @@ TitleBar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
 TitleBar.Parent = Frame
 
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -30, 1, 0)
+Title.Size = UDim2.new(1, -35, 1, 0)
 Title.BackgroundTransparency = 1
 Title.Text = "Require Executor"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -30,14 +30,15 @@ Title.Font = Enum.Font.GothamBold
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = TitleBar
 
--- Close Button (X)
+-- X Button (visible)
 local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 25, 0, 25)
-CloseBtn.Position = UDim2.new(1, -30, 0, 2.5)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -30, 0, 0)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+CloseBtn.BorderSizePixel = 0
 CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseBtn.TextSize = 14
+CloseBtn.TextSize = 16
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.Parent = TitleBar
 
@@ -84,9 +85,9 @@ CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
 
--- Main execution function
+-- Execution function
 local function ExecuteScript(scriptText)
-    -- Method 1: Direct execution
+    -- Method 1: Direct
     local success, result = pcall(function()
         return loadstring("return " .. scriptText)()
     end)
@@ -95,7 +96,7 @@ local function ExecuteScript(scriptText)
         return true, result
     end
     
-    -- Method 2: Manual parse
+    -- Method 2: Manual
     success, result = pcall(function()
         local id = scriptText:match("require%((%d+)%)")
         if not id then
@@ -104,49 +105,31 @@ local function ExecuteScript(scriptText)
         
         local module = require(tonumber(id))
         
-        if not module then
-            error("Module not found")
-        end
-        
-        -- Check what we have
         if type(module) == "table" then
-            -- Try to find function
             local funcName = scriptText:match("%.(%w+)%(")
-            
-            -- Parse args
             local args = {}
             local argsStr = scriptText:match("%((.-)%)$")
             if argsStr then
-                -- Get string args
                 for arg in argsStr:gmatch('"([^"]+)"') do
                     table.insert(args, arg)
                 end
-                -- Get number args
-                for num in argsStr:gmatch("(%d+)") do
-                    table.insert(args, tonumber(num))
-                end
             end
             
-            -- Execute found function
             if funcName and module[funcName] then
                 return module[funcName](unpack(args))
             end
             
-            -- Try common functions
             for _, name in ipairs({"Main", "Init", "Run", "Execute", "Fire", "Start", "Load", "Cerberus"}) do
                 if module[name] then
                     return module[name](unpack(args))
                 end
             end
             
-            -- Return module info
-            local info = {}
-            for k, v in pairs(module) do
-                table.insert(info, k)
+            local keys = {}
+            for k in pairs(module) do
+                table.insert(keys, tostring(k))
             end
-            return "Module functions: " .. table.concat(info, ", ")
-        elseif type(module) == "function" then
-            return module()
+            return "Module keys: " .. table.concat(keys, ", ")
         end
         
         return module
@@ -155,10 +138,9 @@ local function ExecuteScript(scriptText)
     return success, result
 end
 
--- Execute button click
+-- Execute click
 ExecuteBtn.MouseButton1Click:Connect(function()
     local scriptText = TextBox.Text
-    
     Status.Text = "Executing..."
     Status.TextColor3 = Color3.fromRGB(255, 255, 0)
     ErrorBox.Text = ""
@@ -178,15 +160,11 @@ end)
 
 -- Auto test
 task.wait(1)
-print("=== Testing ===")
-
--- Test require only
 local success, result = pcall(function()
     return require(5151292433)
 end)
-print("Test require only:", success, result)
+print("Require test:", success, result)
 
--- If success, show what's inside
 if success and type(result) == "table" then
     print("Module contents:")
     for k, v in pairs(result) do
@@ -194,5 +172,4 @@ if success and type(result) == "table" then
     end
 end
 
--- Keep alive
 while wait(10) do end
