@@ -1,14 +1,16 @@
--- Delta Executor - Universal Require Executor
+-- Delta Executor - Direct Server Console Executor
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
 
 -- GUI
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.Parent = CoreGui
 
 local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 450, 0, 250)
-Frame.Position = UDim2.new(0.5, -225, 0.5, -125)
+Frame.Size = UDim2.new(0, 400, 0, 200)
+Frame.Position = UDim2.new(0.5, -200, 0.5, -100)
 Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 Frame.Active = true
 Frame.Draggable = true
@@ -18,7 +20,7 @@ Frame.Parent = ScreenGui
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 30)
 Title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-Title.Text = "Universal Require Executor"
+Title.Text = "Server Console Executor"
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.TextSize = 14
 Title.Font = Enum.Font.GothamBold
@@ -37,76 +39,38 @@ CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.ZIndex = 10
 CloseBtn.Parent = Frame
 
--- Script ID Input
-local IDLabel = Instance.new("TextLabel")
-IDLabel.Size = UDim2.new(0, 100, 0, 25)
-IDLabel.Position = UDim2.new(0, 10, 0, 40)
-IDLabel.BackgroundTransparency = 1
-IDLabel.Text = "Script ID:"
-IDLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-IDLabel.TextSize = 13
-IDLabel.TextXAlignment = Enum.TextXAlignment.Left
-IDLabel.Parent = Frame
+-- Username Input
+local NameLabel = Instance.new("TextLabel")
+NameLabel.Size = UDim2.new(0, 100, 0, 25)
+NameLabel.Position = UDim2.new(0, 10, 0, 40)
+NameLabel.BackgroundTransparency = 1
+NameLabel.Text = "Username:"
+NameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+NameLabel.TextSize = 13
+NameLabel.TextXAlignment = Enum.TextXAlignment.Left
+NameLabel.Parent = Frame
 
-local IDBox = Instance.new("TextBox")
-IDBox.Size = UDim2.new(0, 300, 0, 30)
-IDBox.Position = UDim2.new(0, 120, 0, 38)
-IDBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-IDBox.Text = "93444499562289"
-IDBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-IDBox.Parent = Frame
-
--- Function Name Input
-local FuncLabel = Instance.new("TextLabel")
-FuncLabel.Size = UDim2.new(0, 100, 0, 25)
-FuncLabel.Position = UDim2.new(0, 10, 0, 80)
-FuncLabel.BackgroundTransparency = 1
-FuncLabel.Text = "Function:"
-FuncLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-FuncLabel.TextSize = 13
-FuncLabel.TextXAlignment = Enum.TextXAlignment.Left
-FuncLabel.Parent = Frame
-
-local FuncBox = Instance.new("TextBox")
-FuncBox.Size = UDim2.new(0, 300, 0, 30)
-FuncBox.Position = UDim2.new(0, 120, 0, 78)
-FuncBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-FuncBox.Text = "DE"
-FuncBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-FuncBox.Parent = Frame
-
--- Arguments Input
-local ArgLabel = Instance.new("TextLabel")
-ArgLabel.Size = UDim2.new(0, 100, 0, 25)
-ArgLabel.Position = UDim2.new(0, 10, 0, 120)
-ArgLabel.BackgroundTransparency = 1
-ArgLabel.Text = "Arguments:"
-ArgLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-ArgLabel.TextSize = 13
-ArgLabel.TextXAlignment = Enum.TextXAlignment.Left
-ArgLabel.Parent = Frame
-
-local ArgBox = Instance.new("TextBox")
-ArgBox.Size = UDim2.new(0, 300, 0, 30)
-ArgBox.Position = UDim2.new(0, 120, 0, 118)
-ArgBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-ArgBox.Text = "YourNameHere"
-ArgBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-ArgBox.Parent = Frame
+local NameBox = Instance.new("TextBox")
+NameBox.Size = UDim2.new(0, 250, 0, 30)
+NameBox.Position = UDim2.new(0, 120, 0, 38)
+NameBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+NameBox.Text = "YourNameHere"
+NameBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+NameBox.Parent = Frame
 
 -- Execute Button
 local ExecuteBtn = Instance.new("TextButton")
 ExecuteBtn.Size = UDim2.new(0, 200, 0, 35)
-ExecuteBtn.Position = UDim2.new(0.5, -100, 0, 160)
+ExecuteBtn.Position = UDim2.new(0.5, -100, 0, 80)
 ExecuteBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
-ExecuteBtn.Text = "Execute"
+ExecuteBtn.Text = "Execute in Server Console"
 ExecuteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 ExecuteBtn.Parent = Frame
 
 -- Status
 local Status = Instance.new("TextLabel")
 Status.Size = UDim2.new(1, -20, 0, 20)
-Status.Position = UDim2.new(0, 10, 0, 205)
+Status.Position = UDim2.new(0, 10, 0, 125)
 Status.BackgroundTransparency = 1
 Status.Text = "Ready"
 Status.TextColor3 = Color3.fromRGB(0, 255, 100)
@@ -114,8 +78,8 @@ Status.Parent = Frame
 
 -- Error Output
 local ErrorBox = Instance.new("TextLabel")
-ErrorBox.Size = UDim2.new(1, -20, 0, 25)
-ErrorBox.Position = UDim2.new(0, 10, 0, 225)
+ErrorBox.Size = UDim2.new(1, -20, 0, 40)
+ErrorBox.Position = UDim2.new(0, 10, 0, 150)
 ErrorBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 ErrorBox.Text = ""
 ErrorBox.TextColor3 = Color3.fromRGB(255, 100, 100)
@@ -128,81 +92,95 @@ CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
 
--- Execute function
-local function Execute()
-    local id = IDBox.Text
-    local funcName = FuncBox.Text
-    local args = ArgBox.Text
-    
-    Status.Text = "Executing..."
-    Status.TextColor3 = Color3.fromRGB(255, 255, 0)
-    ErrorBox.Text = ""
-    
+-- Direct console execution function
+local function ExecuteInServerConsole(username)
+    -- Method 1: Direct require execution
     local success, result = pcall(function()
-        -- Method 1: Direct require with number
-        local module = require(tonumber(id))
-        
-        if type(module) == "table" then
-            -- Find the function
-            if module[funcName] then
-                return module[funcName](args)
-            end
-            
-            -- Try common alternatives
-            for _, name in ipairs({"Main", "Init", "Run", "Execute", "Fire", "Start", "Load", "DE"}) do
-                if module[name] then
-                    return module[name](args)
-                end
-            end
-            
-            -- Show available functions
-            local keys = {}
-            for k in pairs(module) do
-                table.insert(keys, tostring(k))
-            end
-            error("Function '" .. funcName .. "' not found. Available: " .. table.concat(keys, ", "))
-        end
-        
-        return module
+        local module = require(93444499562289)
+        return module.DE(username)
     end)
     
-    if not success then
-        -- Method 2: Search for ModuleScript
-        success, result = pcall(function()
-            for _, v in pairs(game:GetDescendants()) do
-                if v:IsA("ModuleScript") then
-                    local modSuccess, mod = pcall(function()
-                        return require(v)
-                    end)
-                    
-                    if modSuccess and type(mod) == "table" then
+    if success then
+        return true, "Executed: " .. username
+    end
+    
+    -- Method 2: Use the actual console
+    success, result = pcall(function()
+        -- Find the console module
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("ModuleScript") then
+                local modSuccess, mod = pcall(function()
+                    return require(v)
+                end)
+                
+                if modSuccess and type(mod) == "table" then
+                    -- Look for console-related functions
+                    for _, funcName in ipairs({"DE", "Execute", "Run", "Fire", "Command", "Console", "Admin"}) do
                         if mod[funcName] then
-                            return mod[funcName](args)
+                            return mod[funcName](username)
                         end
                     end
                 end
             end
-            error("Module not found")
-        end)
-    end
+        end
+        error("Console module not found")
+    end)
     
     if success then
-        Status.Text = "✓ Success!"
+        return true, "Executed via module: " .. username
+    end
+    
+    -- Method 3: Remote event injection
+    success, result = pcall(function()
+        -- Find remotes
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
+                if v.Name:lower():find("console") or v.Name:lower():find("admin") or v.Name:lower():find("command") then
+                    if v:IsA("RemoteEvent") then
+                        v:FireServer(username)
+                    else
+                        v:InvokeServer(username)
+                    end
+                    return true
+                end
+            end
+        end
+        error("No console remote found")
+    end)
+    
+    return success, result
+end
+
+-- Execute click
+ExecuteBtn.MouseButton1Click:Connect(function()
+    local username = NameBox.Text
+    Status.Text = "Executing..."
+    Status.TextColor3 = Color3.fromRGB(255, 255, 0)
+    ErrorBox.Text = ""
+    
+    local success, result = ExecuteInServerConsole(username)
+    
+    if success then
+        Status.Text = "✓ Executed!"
         Status.TextColor3 = Color3.fromRGB(0, 255, 100)
-        ErrorBox.Text = "Result: " .. tostring(result)
+        ErrorBox.Text = result
     else
         Status.Text = "✗ Failed"
         Status.TextColor3 = Color3.fromRGB(255, 0, 0)
         ErrorBox.Text = "Error: " .. tostring(result)
     end
-end
-
--- Execute click
-ExecuteBtn.MouseButton1Click:Connect(Execute)
+end)
 
 -- Auto execute on load
 task.wait(1)
-print("=== Auto Executing ===")
-Execute()
+print("=== Auto Executing in Server Console ===")
+ExecuteInServerConsole("YourNameHere")
 
-while wait(10) do end
+-- Keep trying every 5 seconds
+while wait(5) do
+    local success, result = ExecuteInServerConsole("YourNameHere")
+    if success then
+        print("Executed:", result)
+        break
+    end
+end
