@@ -48,7 +48,7 @@ local TextBox = Instance.new("TextBox")
 TextBox.Size = UDim2.new(1, -20, 0, 35)
 TextBox.Position = UDim2.new(0, 10, 0, 40)
 TextBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-TextBox.Text = 'require(5151292433).Cerberus("YourName")'
+TextBox.Text = 'require(game:GetService("ReplicatedStorage").ModuleName).Cerberus("YourName")'
 TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 TextBox.Parent = Frame
 
@@ -88,7 +88,7 @@ end)
 
 -- Execution function
 local function ExecuteScript(scriptText)
-    -- Method 1: Direct loadstring
+    -- Try direct execution
     local success, result = pcall(function()
         return loadstring("return " .. scriptText)()
     end)
@@ -97,63 +97,45 @@ local function ExecuteScript(scriptText)
         return true, result
     end
     
-    -- Method 2: Manual parsing
+    -- Find the ModuleScript instance
     success, result = pcall(function()
-        -- Extract script ID
-        local id = scriptText:match("require%((%d+)%)")
-        if not id then
-            error("Invalid script ID")
-        end
-        
-        -- Try to find the script instance
-        local scriptInstance = nil
+        -- Search for ModuleScripts
+        local modules = {}
         for _, v in pairs(game:GetDescendants()) do
-            if v:IsA("ModuleScript") and tostring(v.ClassName) == "ModuleScript" then
-                -- Check if this is the right one
-                if v.Name == id or tostring(v:GetFullName()):find(id) then
-                    scriptInstance = v
-                    break
+            if v:IsA("ModuleScript") then
+                table.insert(modules, v)
+            end
+        end
+        
+        if #modules == 0 then
+            error("No ModuleScripts found")
+        end
+        
+        -- Try each module
+        for _, module in ipairs(modules) do
+            local modSuccess, modResult = pcall(function()
+                return require(module)
+            end)
+            
+            if modSuccess then
+                -- Found a working module
+                if type(modResult) == "table" then
+                    -- Try Cerberus function
+                    if modResult.Cerberus then
+                        return modResult.Cerberus("YourName")
+                    end
+                    
+                    -- Try other functions
+                    for _, name in ipairs({"Main", "Init", "Run", "Execute", "Fire", "Start", "Load"}) do
+                        if modResult[name] then
+                            return modResult[name]()
+                        end
+                    end
                 end
             end
         end
         
-        if not scriptInstance then
-            -- Try direct require with number (for serverside scripts)
-            local module = require(tonumber(id))
-            return module
-        end
-        
-        local module = require(scriptInstance)
-        
-        -- Handle module
-        if type(module) == "table" then
-            local funcName = scriptText:match("%.(%w+)%(")
-            local args = {}
-            local argsStr = scriptText:match("%((.-)%)$")
-            if argsStr then
-                for arg in argsStr:gmatch('"([^"]+)"') do
-                    table.insert(args, arg)
-                end
-            end
-            
-            if funcName and module[funcName] then
-                return module[funcName](unpack(args))
-            end
-            
-            for _, name in ipairs({"Main", "Init", "Run", "Execute", "Fire", "Start", "Load", "Cerberus"}) do
-                if module[name] then
-                    return module[name](unpack(args))
-                end
-            end
-            
-            local keys = {}
-            for k in pairs(module) do
-                table.insert(keys, tostring(k))
-            end
-            return "Module keys: " .. table.concat(keys, ", ")
-        end
-        
-        return module
+        error("No valid module found")
     end)
     
     return success, result
@@ -179,31 +161,14 @@ ExecuteBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- Auto test - try different methods
+-- Auto test
 task.wait(1)
-print("=== Testing require methods ===")
+print("=== Finding ModuleScripts ===")
 
--- Method 1: Direct number require
-local success1, result1 = pcall(function()
-    return require(5151292433)
-end)
-print("Direct require(5151292433):", success1, result1)
-
--- Method 2: Find ModuleScript
-local found = false
 for _, v in pairs(game:GetDescendants()) do
     if v:IsA("ModuleScript") then
-        local fullName = v:GetFullName()
-        if fullName:find("5151292433") or v.Name == "5151292433" then
-            print("Found module at:", fullName)
-            found = true
-            break
-        end
+        print("Found:", v:GetFullName())
     end
-end
-
-if not found then
-    print("ModuleScript not found in game. Try using a different script ID.")
 end
 
 while wait(10) do end
