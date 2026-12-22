@@ -1,4 +1,4 @@
--- Delta Executor - Require Executor with Visible X Button
+-- Delta Executor - Fixed Require Executor
 
 local Players = game:GetService("Players")
 
@@ -30,7 +30,7 @@ Title.Font = Enum.Font.GothamBold
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = TitleBar
 
--- X Button (separate from title bar, on top)
+-- X Button
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 25, 0, 25)
 CloseBtn.Position = UDim2.new(1, -28, 0, 2)
@@ -40,8 +40,8 @@ CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 CloseBtn.TextSize = 14
 CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.ZIndex = 10  -- Make sure it's on top
-CloseBtn.Parent = Frame  -- Parent to Frame, not TitleBar
+CloseBtn.ZIndex = 10
+CloseBtn.Parent = Frame
 
 -- Input
 local TextBox = Instance.new("TextBox")
@@ -81,13 +81,14 @@ ErrorBox.TextWrapped = true
 ErrorBox.TextSize = 11
 ErrorBox.Parent = Frame
 
--- Close button function
+-- Close button
 CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
 
 -- Execution function
 local function ExecuteScript(scriptText)
+    -- Method 1: Direct loadstring
     local success, result = pcall(function()
         return loadstring("return " .. scriptText)()
     end)
@@ -96,14 +97,35 @@ local function ExecuteScript(scriptText)
         return true, result
     end
     
+    -- Method 2: Manual parsing
     success, result = pcall(function()
+        -- Extract script ID
         local id = scriptText:match("require%((%d+)%)")
         if not id then
             error("Invalid script ID")
         end
         
-        local module = require(tonumber(id))
+        -- Try to find the script instance
+        local scriptInstance = nil
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("ModuleScript") and tostring(v.ClassName) == "ModuleScript" then
+                -- Check if this is the right one
+                if v.Name == id or tostring(v:GetFullName()):find(id) then
+                    scriptInstance = v
+                    break
+                end
+            end
+        end
         
+        if not scriptInstance then
+            -- Try direct require with number (for serverside scripts)
+            local module = require(tonumber(id))
+            return module
+        end
+        
+        local module = require(scriptInstance)
+        
+        -- Handle module
         if type(module) == "table" then
             local funcName = scriptText:match("%.(%w+)%(")
             local args = {}
@@ -157,18 +179,31 @@ ExecuteBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- Auto test
+-- Auto test - try different methods
 task.wait(1)
-local success, result = pcall(function()
+print("=== Testing require methods ===")
+
+-- Method 1: Direct number require
+local success1, result1 = pcall(function()
     return require(5151292433)
 end)
-print("Require test:", success, result)
+print("Direct require(5151292433):", success1, result1)
 
-if success and type(result) == "table" then
-    print("Module contents:")
-    for k, v in pairs(result) do
-        print("  " .. tostring(k) .. ": " .. typeof(v))
+-- Method 2: Find ModuleScript
+local found = false
+for _, v in pairs(game:GetDescendants()) do
+    if v:IsA("ModuleScript") then
+        local fullName = v:GetFullName()
+        if fullName:find("5151292433") or v.Name == "5151292433" then
+            print("Found module at:", fullName)
+            found = true
+            break
+        end
     end
+end
+
+if not found then
+    print("ModuleScript not found in game. Try using a different script ID.")
 end
 
 while wait(10) do end
