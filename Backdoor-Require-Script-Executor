@@ -1,5 +1,4 @@
--- Delta Executor - Fixed Require Executor
--- Handles invalid argument errors
+-- Delta Executor - Fixed Require Executor with Close Button
 
 local Players = game:GetService("Players")
 
@@ -8,17 +7,44 @@ local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 400, 0, 180)
-Frame.Position = UDim2.new(0.5, -200, 0.5, -90)
+Frame.Size = UDim2.new(0, 400, 0, 200)
+Frame.Position = UDim2.new(0.5, -200, 0.5, -100)
 Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 Frame.Active = true
 Frame.Draggable = true
 Frame.Parent = ScreenGui
 
+-- Title Bar
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 30)
+TitleBar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+TitleBar.Parent = Frame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -30, 1, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Require Executor"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 14
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TitleBar
+
+-- Close Button (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
+CloseBtn.Position = UDim2.new(1, -30, 0, 2.5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 14
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Parent = TitleBar
+
 -- Input
 local TextBox = Instance.new("TextBox")
 TextBox.Size = UDim2.new(1, -20, 0, 35)
-TextBox.Position = UDim2.new(0, 10, 0, 10)
+TextBox.Position = UDim2.new(0, 10, 0, 40)
 TextBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
 TextBox.Text = 'require(5151292433).Cerberus("YourName")'
 TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -27,7 +53,7 @@ TextBox.Parent = Frame
 -- Execute Button
 local ExecuteBtn = Instance.new("TextButton")
 ExecuteBtn.Size = UDim2.new(1, -20, 0, 35)
-ExecuteBtn.Position = UDim2.new(0, 10, 0, 55)
+ExecuteBtn.Position = UDim2.new(0, 10, 0, 85)
 ExecuteBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
 ExecuteBtn.Text = "Execute"
 ExecuteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -36,7 +62,7 @@ ExecuteBtn.Parent = Frame
 -- Status
 local Status = Instance.new("TextLabel")
 Status.Size = UDim2.new(1, -20, 0, 20)
-Status.Position = UDim2.new(0, 10, 0, 100)
+Status.Position = UDim2.new(0, 10, 0, 130)
 Status.BackgroundTransparency = 1
 Status.Text = "Ready"
 Status.TextColor3 = Color3.fromRGB(0, 255, 100)
@@ -44,83 +70,92 @@ Status.Parent = Frame
 
 -- Error Output
 local ErrorBox = Instance.new("TextLabel")
-ErrorBox.Size = UDim2.new(1, -20, 0, 40)
-ErrorBox.Position = UDim2.new(0, 10, 0, 125)
+ErrorBox.Size = UDim2.new(1, -20, 0, 30)
+ErrorBox.Position = UDim2.new(0, 10, 0, 155)
 ErrorBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 ErrorBox.Text = ""
 ErrorBox.TextColor3 = Color3.fromRGB(255, 100, 100)
 ErrorBox.TextWrapped = true
+ErrorBox.TextSize = 11
 ErrorBox.Parent = Frame
+
+-- Close button function
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
 
 -- Main execution function
 local function ExecuteScript(scriptText)
-    -- Method 1: Try loadstring
+    -- Method 1: Direct execution
     local success, result = pcall(function()
-        local func = loadstring("return " .. scriptText)
-        if func then
-            return func()
-        end
-        error("Failed to load")
+        return loadstring("return " .. scriptText)()
     end)
     
     if success then
         return true, result
     end
     
-    -- Method 2: Manual parse and execute
+    -- Method 2: Manual parse
     success, result = pcall(function()
-        -- Extract script ID
         local id = scriptText:match("require%((%d+)%)")
         if not id then
-            error("No valid script ID found")
+            error("Invalid script ID")
         end
         
-        -- Require the module
         local module = require(tonumber(id))
         
-        -- Check if module exists
         if not module then
             error("Module not found")
         end
         
-        -- Extract function name
-        local funcName = scriptText:match("%.(%w+)%(")
-        
-        -- Extract arguments
-        local argsStr = scriptText:match("%((.-)%)$")
-        local args = {}
-        
-        if argsStr and argsStr ~= "" then
-            -- Parse arguments properly
-            for arg in argsStr:gmatch('"([^"]+)"') do
-                table.insert(args, arg)
+        -- Check what we have
+        if type(module) == "table" then
+            -- Try to find function
+            local funcName = scriptText:match("%.(%w+)%(")
+            
+            -- Parse args
+            local args = {}
+            local argsStr = scriptText:match("%((.-)%)$")
+            if argsStr then
+                -- Get string args
+                for arg in argsStr:gmatch('"([^"]+)"') do
+                    table.insert(args, arg)
+                end
+                -- Get number args
+                for num in argsStr:gmatch("(%d+)") do
+                    table.insert(args, tonumber(num))
+                end
             end
-            -- Also try numbers
-            for num in argsStr:gmatch("(%d+)") do
-                table.insert(args, tonumber(num))
+            
+            -- Execute found function
+            if funcName and module[funcName] then
+                return module[funcName](unpack(args))
             end
-        end
-        
-        -- Execute
-        if funcName and module[funcName] then
-            return module[funcName](unpack(args))
-        elseif type(module) == "function" then
-            return module(unpack(args))
-        else
-            -- Try common function names
-            for _, name in ipairs({"Main", "Init", "Run", "Execute", "Fire", "Start", "Load"}) do
+            
+            -- Try common functions
+            for _, name in ipairs({"Main", "Init", "Run", "Execute", "Fire", "Start", "Load", "Cerberus"}) do
                 if module[name] then
                     return module[name](unpack(args))
                 end
             end
-            return module
+            
+            -- Return module info
+            local info = {}
+            for k, v in pairs(module) do
+                table.insert(info, k)
+            end
+            return "Module functions: " .. table.concat(info, ", ")
+        elseif type(module) == "function" then
+            return module()
         end
+        
+        return module
     end)
     
     return success, result
 end
 
--- Button click
+-- Execute button click
 ExecuteBtn.MouseButton1Click:Connect(function()
     local scriptText = TextBox.Text
     
@@ -141,24 +176,21 @@ ExecuteBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- Test different formats
-local testScripts = {
-    'require(5151292433).Cerberus("YourName")',
-    'require(5151292433)',
-    'require(5151292433).Main("YourName")',
-    'require(5151292433).Init("YourName")'
-}
+-- Auto test
+task.wait(1)
+print("=== Testing ===")
 
--- Auto-test
-print("=== Testing require formats ===")
-for i, script in ipairs(testScripts) do
-    local success, result = ExecuteScript(script)
-    print("Test " .. i .. ": " .. script)
-    print("  Success: " .. tostring(success))
-    if success then
-        print("  Result: " .. tostring(result))
-    else
-        print("  Error: " .. tostring(result))
+-- Test require only
+local success, result = pcall(function()
+    return require(5151292433)
+end)
+print("Test require only:", success, result)
+
+-- If success, show what's inside
+if success and type(result) == "table" then
+    print("Module contents:")
+    for k, v in pairs(result) do
+        print("  " .. tostring(k) .. ": " .. typeof(v))
     end
 end
 
